@@ -48,11 +48,17 @@ pipeline {
             }
         }
 
+        stage('Automated Testing') {
+            steps {
+                sh 'docker build --target test -t "ecommerce-test:build-$BUILD_NUMBER" .'
+                sh 'docker run --rm "ecommerce-test:build-$BUILD_NUMBER"'
+            }
+        }
+
         stage('Docker Image Build') {
             steps {
                 sh '''
-                    docker build \
-                    -t "$IMAGE_NAME:build-$BUILD_NUMBER" .
+                    docker build -t "$IMAGE_NAME:build-$BUILD_NUMBER" .
                 '''
             }
         }
@@ -60,9 +66,7 @@ pipeline {
         stage('Verify Docker Image') {
             steps {
                 sh '''
-                    docker image inspect \
-                    "$IMAGE_NAME:build-$BUILD_NUMBER" \
-                    --format='Image ID: {{.Id}}'
+                    docker image inspect "$IMAGE_NAME:build-$BUILD_NUMBER" --format='Image ID: {{.Id}}'
                 '''
             }
         }
@@ -70,7 +74,7 @@ pipeline {
 
     post {
         success {
-            echo 'Docker image built successfully!'
+            echo 'Tests passed and Docker image verified!'
         }
 
         failure {

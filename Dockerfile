@@ -1,5 +1,5 @@
-# Stage 1 - Build
-FROM node:22-bookworm-slim AS builder
+# Stage 1 - Install Dependencies
+FROM node:22-bookworm-slim AS dependencies
 
 WORKDIR /app
 
@@ -9,10 +9,20 @@ RUN npm ci --no-audit --no-fund
 
 COPY app/ .
 
+# Stage 2 - Automated Testing
+FROM dependencies AS test
+
+ENV CI=true
+
+CMD ["npm", "test", "--", "--watchAll=false", "--runInBand"]
+
+# Stage 3 - Application Build
+FROM dependencies AS builder
+
 RUN npm run build
 
-# Stage 2 - Production
-FROM nginx:alpine
+# Stage 4 - Production
+FROM nginx:alpine AS production
 
 COPY --from=builder /app/build /usr/share/nginx/html
 
