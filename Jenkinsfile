@@ -70,11 +70,50 @@ pipeline {
                 '''
             }
         }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh '''
+                    set -eu
+
+                    rm -f trivy-report.txt
+
+                    tmpdir=$(mktemp -d)
+
+                    trap 'rm -rf "$tmpdir"' EXIT
+
+                    docker save -o "$tmpdir/image.tar" "$IMAGE_NAME:build-$BUILD_NUMBER"
+
+                    docker run --rm \
+                      -v trivy-cache:/root/.cache/trivy \
+                      -v "$tmpdir:/reports:ro" \
+                      aquasec/trivy:0.76.1 image \
+                      --input /reports/image.tar \
+                      --scanners vuln \
+                      --severity HIGH,CRITICAL \
+                      --timeout 15m \
+                      --exit-code 1 \
+                      --format table > trivy-report.txt || {
+                        cat trivy-report.txt
+                        exit 1
+                    }
+
+                    cat trivy-report.txt
+                '''
+            }
+
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-report.txt',
+                                     allowEmptyArchive: true
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Tests passed and Docker image verified!'
+            echo 'Tests passed. No HIGH or CRITICAL findings reported.'
         }
 
         failure {
