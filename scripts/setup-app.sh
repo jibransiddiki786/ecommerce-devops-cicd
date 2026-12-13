@@ -17,7 +17,7 @@ git checkout --detach 069c143
 
 echo "Synchronizing dependencies..."
 
-sudo docker run --rm \
+docker run --rm \
     --user "$(id -u):$(id -g)" \
     -e HOME=/tmp \
     -v "$PWD":/app \
