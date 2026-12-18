@@ -24,6 +24,7 @@ RUN npm run build
 # Stage 4 - Production
 FROM nginx:alpine AS production
 
+ARG APK_REFRESH
 RUN apk upgrade --no-cache busybox busybox-binsh ssl_client
 
 COPY --from=builder /app/build /usr/share/nginx/html

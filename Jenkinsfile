@@ -60,7 +60,7 @@ pipeline {
         stage('Docker Image Build') {
             steps {
                 sh '''
-                    docker build -t "$IMAGE_NAME:build-$BUILD_NUMBER" .
+                    docker build --build-arg APK_REFRESH="$BUILD_NUMBER" -t "$IMAGE_NAME:build-$BUILD_NUMBER" .
                 '''
             }
         }
