@@ -1,0 +1,12 @@
+services:
+  web:
+    image: "${DEPLOY_IMAGE:?Set DEPLOY_IMAGE}"
+    ports:
+      - "127.0.0.1:8083:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

@@ -37,6 +37,8 @@ pipeline {
                     test -f docker-compose.yml
                     test -f scripts/setup-app.sh
                     bash -n scripts/setup-app.sh
+                    bash -n scripts/deploy.sh
+                    DEPLOY_IMAGE="$IMAGE_NAME:build-$BUILD_NUMBER" docker compose -f compose.cd.yml config -q
                     docker compose config -q
                 '''
             }
@@ -109,11 +111,16 @@ pipeline {
                 }
             }
         }
+        stage('Deploy and verify localhost 8083') {
+            steps {
+                sh 'bash scripts/deploy.sh "$IMAGE_NAME:build-$BUILD_NUMBER"'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Tests passed. No HIGH or CRITICAL findings reported.'
+            echo 'Tests and scan passed. Local deployment verified on port 8083.'
         }
 
         failure {
@@ -125,3 +132,4 @@ pipeline {
         }
     }
 }
+
